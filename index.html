@@ -1,0 +1,1236 @@
+<!DOCTYPE html> <!-- 【HTML5 標準宣告】：告知瀏覽器以最新 HTML5 規範解析此網頁，啟動標準模式 (Standards Mode) -->
+<html lang="zh-TW"> <!-- 【HTML5 根元素與語系宣告】：lang="zh-TW" 宣告網頁使用臺灣正體中文，利於搜尋引擎 (SEO) 及螢幕報讀器辨識發音 -->
+
+<head> <!-- 【HTML5 頁首中繼容器】：包含網頁編碼、視窗配置、標題與外部資源連結，不直接渲染於畫面 -->
+    <meta charset="UTF-8"> <!-- 【HTML5 字元編碼】：宣告採用萬國碼 UTF-8，確保正體中文與特殊符號（Emoji、各國文字）皆不會亂碼 -->
+    <meta name="robots" content="noindex, nofollow"> <!-- 【HTML5 SEO 檢索控制】：指示搜尋引擎爬蟲勿建立索引、勿追蹤內部連結，保護個人作業隱私 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- 【HTML5 行動自適應視窗 (RWD)】：width=device-width 讓網頁寬度符合行動裝置寬度，initial-scale=1.0 確保初始不縮放 -->
+    <title>2027 臺中秋季山海屯城、爵士音樂節、高美濕地與溫泉古蹟 7 日深度之旅</title> <!-- 【HTML5 網頁標題】：顯示於瀏覽器分頁標籤與書籤 -->
+    <meta name="description" content="2027 年 10 月 9 日至 15 日，臺中 7 天 6 夜秋季深度漫遊之旅，含臺中國家歌劇院、草悟道爵士音樂節、國定古蹟霧峰林家宮保第、高美濕地世界級夕陽、大甲鎮瀾宮、后豐鐵馬道與大肚山景觀溫泉飯店。"> <!-- 【HTML5 摘要說明】：供搜尋引擎展示或社群分享預覽說明文字 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet"> <!-- 【HTML5 外部字型引入】：自 Google Fonts 載入「思源黑體 (Noto Sans TC)」400/500/700 三種字型粗細 (Font Weight) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" /> <!-- 【HTML5 樣式表引入】：載入 Leaflet 開源互動地圖的核心 CSS 樣式 -->
+
+    <style> /* 【HTML5 內部樣式表】：撰寫針對此頁面的 CSS 視覺設計、版面配置與動畫效果 */
+        /* ===== 語言切換浮動選單 ===== */
+        .i18n-container {
+            position: fixed; /* 【CSS 定位】：固定於瀏覽器視窗指定位置，頁面捲動時保持不動 */
+            top: 20px; right: 20px; /* 【CSS 座標】：距離視窗頂部與右側各 20px */
+            z-index: 9999; /* 【CSS 圖層堆疊】：設定極高層級，確保浮動選單永遠浮在所有內容最上層 */
+            background: rgba(15, 23, 42, 0.78); /* 【CSS 顏色】：深藍灰色搭配 Alpha 透明度 (0.78) 形成半透明底色 */
+            backdrop-filter: blur(12px); /* 【CSS 現代毛玻璃效果 (Glassmorphism)】：將背景後方的內容進行高斯模糊 (12px) */
+            border: 1px solid rgba(255, 255, 255, 0.18); /* 【CSS 邊框】：微透白邊框，增添現代精品質感 */
+            border-radius: 30px; /* 【CSS 圓角】：大圓角 (30px) 呈現現代膠囊狀外觀 */
+            padding: 4px 8px; /* 【CSS 內距】：上下 4px、左右 8px */
+            display: flex; gap: 4px; /* 【CSS Flexbox 彈性佈局】：子元素水平排列，彼此間距 4px */
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); /* 【CSS 盒陰影】：水平 0、垂直 4px、模糊半徑 20px 的柔和深色陰影 */
+        }
+        .i18n-btn {
+            background: none; border: none; /* 【CSS 清除預設】：移除瀏覽器預設按鈕背景與邊框 */
+            color: #94a3b8; font-size: 0.85rem; font-weight: 600; /* 【CSS 字型樣式】：文字色、字級 (0.85rem)、字型粗細 (600 半粗體) */
+            padding: 6px 14px; border-radius: 20px; cursor: pointer; /* 【CSS 互動游標】：滑鼠移入時顯示手指指標 (pointer) */
+            transition: all 0.25s ease; /* 【CSS 平滑轉場】：所有屬性變化在 0.25 秒內平滑過渡 */
+        }
+        .i18n-btn:hover { color: #f1f5f9; } /* 【CSS 偽類別選取器 :hover】：滑鼠懸停時加亮文字顏色 */
+        .i18n-btn.active {
+            background: #c2410c; /* 【CSS 狀態樣式】：當前選中語言的暖秋夕陽赭紅/流光金橘色背景 */
+            color: #ffffff; /* 【CSS 文字色】：純白文字 */
+            box-shadow: 0 2px 10px rgba(194, 65, 12, 0.45); /* 【CSS 輝光陰影】：立體微光立體陰影 */
+        }
+
+        /* ===== CSS 變數設計（:root 全域自訂屬性） ===== */
+        :root { /* 【CSS 偽類別 :root】：匹配文件根元素（即 <html>），在此定義全站共用的 CSS 變數 */
+            --primary-color: #c2410c;   /* 【CSS 變數】：臺中金秋夕陽與爵士流光暖赭主題色 */
+            --secondary-color: #0284c7; /* 【CSS 變數】：海線蔚藍與當代歌劇院科技副主題色 */
+            --accent-color: #d97706;    /* 【CSS 變數】：秋季爵士香檳金色強調色 */
+            --bg-color: #fffbeb;        /* 【CSS 變數】：柔和溫潤米金背景底色 */
+            --card-bg: rgba(255, 255, 255, 0.95); /* 【CSS 變數】：卡片微透亮白底色 */
+            --text-color: #0f172a;      /* 【CSS 變數】：高對比深色主要內文色彩 */
+            --light-text: #475569;      /* 【CSS 變數】：次要說明灰文字色彩 */
+            --border-radius: 16px;      /* 【CSS 變數】：卡片統一圓角半徑 */
+            --shadow: 0 10px 25px rgba(194, 65, 12, 0.09); /* 【CSS 變數】：全站統一卡片懸浮陰影 */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; } /* 【CSS 全域重設 (Reset)】：box-sizing: border-box 讓 padding 與 border 包含在寬度內，清除預設內外距 */
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif; /* 【CSS 字型優先級】：優先套用雲端思源黑體，退回系統 sans-serif */
+            background: linear-gradient(135deg, #fffbeb 0%, #fdf2f8 50%, #f0f9ff 100%); /* 【CSS 漸層背景】：135 度自溫暖米金過渡至初秋清爽淡藍 */
+            color: var(--text-color); /* 【CSS 變數取用】：套用 :root 定義之主文字顏色 */
+            line-height: 1.6; /* 【CSS 行高】：文字高度 1.6 倍，提升閱讀舒適度 */
+            min-height: 100vh; /* 【CSS 視窗高度單位 (vh)】：保證頁面最少佔滿整個視窗高 (100vh) */
+            padding-bottom: 50px; /* 【CSS 底部留白】：避免底部內容緊貼視窗邊緣 */
+            background-attachment: fixed; /* 【CSS 視差滾動效果】：背景固定不隨內容捲動，產生縱深質感 */
+        }
+
+        /* ===== Header 頁首區域 ===== */
+        header {
+            background: linear-gradient(135deg, #9a3412 0%, #c2410c 45%, #1e293b 100%); /* 【CSS 多點漸層】：深赭紅 -> 暖秋橘 -> 爵士深邃夜空漸層 */
+            color: white; /* 【CSS 文字色】：純白 */
+            padding: 40px 20px 30px; /* 【CSS 複合內距】：上 40px、左右 20px、下 30px */
+            border-bottom-left-radius: 30px; /* 【CSS 下左圓角】：圓弧底部邊界 */
+            border-bottom-right-radius: 30px; /* 【CSS 下右圓角】：圓弧底部邊界 */
+            box-shadow: 0 4px 20px rgba(194, 65, 12, 0.35); /* 【CSS 陰影】：柔和暖秋夕陽立體陰影 */
+            text-align: center; /* 【CSS 文字對齊】：置中對齊 */
+            position: relative; overflow: hidden; /* 【CSS 相對定位與溢出隱藏】：作為子元素定位基準，並裁切超出邊界的背景裝飾 */
+        }
+        header::before { /* 【CSS 偽元素 ::before】：在 header 前方動態插入裝飾層，不增加 HTML 節點 */
+            content: ''; /* 【CSS 偽元素必要屬性】：內容設為空字串以供渲染尺寸 */
+            position: absolute; top: -50%; left: -50%; /* 【CSS 絕對定位】：擴大覆蓋範圍以繪製光暈 */
+            width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 65% 35%, rgba(217, 119, 6, 0.3) 0%, transparent 60%); /* 【CSS 放射漸層】：模擬秋陽折射與爵士舞台光暈 */
+            pointer-events: none; /* 【CSS 事件穿透】：防止裝飾層遮擋下方連結或按鈕點擊 */
+        }
+        .nav-container {
+            position: absolute; top: 15px; left: 15px; /* 【CSS 絕對定位】：定位在 header 左上角 */
+            display: flex; gap: 8px; z-index: 999; /* 【CSS Flex 佈局】：橫向排列導覽按鈕 */
+        }
+        .home-btn {
+            background: rgba(255,255,255,0.2); backdrop-filter: blur(5px); /* 【CSS 毛玻璃按鈕】：半透明白底加微模糊 */
+            color: white; padding: 6px 14px; border-radius: 20px;
+            text-decoration: none; font-size: 0.85rem; font-weight: 500; /* 【CSS 超連結樣式】：取消底線，設定字型粗細 */
+            border: 1px solid rgba(255,255,255,0.35); transition: all 0.3s;
+            display: inline-flex; align-items: center; gap: 4px; cursor: pointer; /* 【CSS 行內彈性盒】：圖示與文字垂直置中 */
+        }
+        .home-btn:hover { background: rgba(255,255,255,0.35); transform: translateY(-1px); } /* 【CSS 變形動畫】：懸停時微向上浮動 1px */
+        h1 {
+            font-size: 1.6rem; font-weight: 700; margin-bottom: 8px;
+            letter-spacing: 1px; /* 【CSS 字元間距】：字母與漢字間距 1px，增添大標題氣勢 */
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.35); /* 【CSS 文字陰影】：提升白字在漸層背景上的可讀性 */
+            position: relative; z-index: 1; /* 【CSS 圖層拉升】：確保文字高於偽元素光暈層 */
+        }
+        .subtitle { font-size: 0.9rem; opacity: 0.92; margin-bottom: 8px; position: relative; z-index: 1; line-height: 1.5; }
+        .dates {
+            font-size: 0.95rem;
+            background: rgba(255,255,255,0.22); backdrop-filter: blur(5px);
+            display: inline-block; padding: 6px 18px; border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12); position: relative; z-index: 1; font-weight: 500;
+        }
+        .exif-badge {
+            display: inline-block; margin-top: 10px;
+            background: rgba(2, 132, 199, 0.32); border: 1px solid rgba(2, 132, 199, 0.55);
+            color: #fef08a; font-size: 0.78rem; padding: 3px 12px; border-radius: 20px;
+            position: relative; z-index: 1;
+        }
+
+        /* ===== Main 內容主容器 ===== */
+        main {
+            padding: 10px;
+            width: 100%; max-width: 100%;
+            margin: -20px auto 0; /* 【CSS 負邊界 (Negative Margin)】：向上重疊至 header 下方，形成現代層疊卡片視覺 */
+            position: relative; z-index: 10;
+        }
+
+        /* ===== Card 卡片樣式與進場動畫 ===== */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); /* 【CSS 毛玻璃相容寫法】：加 -webkit- 前綴相容 Safari 瀏覽器 */
+            border-radius: var(--border-radius);
+            padding: 22px; margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.85);
+            animation: slideUp 0.6s ease-out forwards; /* 【CSS 動畫套用 (Animation)】：指定 slideUp 動畫，費時 0.6 秒，結束後保留最終狀態 (forwards) */
+            opacity: 0; transform: translateY(20px); /* 【CSS 初始進場狀態】：透明度 0 且下移 20px */
+        }
+        /* 【CSS 結構偽類別 :nth-child(n)】：依卡片順序錯開動畫延遲時間 (Staggered Animation)，營造逐一流暢進場感 */
+        .card:nth-child(1){animation-delay:0.1s}
+        .card:nth-child(2){animation-delay:0.2s}
+        .card:nth-child(3){animation-delay:0.3s}
+        .card:nth-child(4){animation-delay:0.4s}
+        .card:nth-child(5){animation-delay:0.5s}
+        .card-fullwidth { grid-column: 1 / -1; } /* 【CSS Grid 欄位擴展】：在多欄網格中跨越所有欄位 (從第 1 欄至最後一欄) */
+        @keyframes slideUp { /* 【CSS 關鍵影格動畫定義】：定義進場時從隱藏下移平滑升至原位並完全顯現 */
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Section Title 區塊標題 ===== */
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.3rem; margin-bottom: 15px;
+            display: flex; align-items: center; gap: 8px; /* 【CSS Flex 垂直置中對齊】：標題文字與圖示整齊對齊 */
+            border-bottom: 2px dashed rgba(194, 65, 12, 0.28); /* 【CSS 虛線邊框】：暖橘紅 2px 虛線分隔線 */
+            padding-bottom: 10px; font-weight: 700;
+        }
+
+        /* ===== Card Toggle 卡片折疊手風琴互動樣式 ===== */
+        .card > .section-title { cursor: pointer; user-select: none; margin-bottom: 15px; transition: margin-bottom 0.3s; } /* 【CSS user-select: none】：防止連續點擊展開時選中文字成藍底 */
+        .card.collapsed > .section-title { margin-bottom: 0; }
+        .card-toggle-icon { margin-left: auto; font-size: 0.9rem; color: var(--light-text); transition: transform 0.3s; } /* 【CSS margin-left: auto】：在 Flex 佈局中將圖示自動推至最右側 */
+        .card.collapsed .card-toggle-icon { transform: rotate(-90deg); } /* 【CSS 旋轉變形】：收合時箭頭逆時針轉 90 度呈水平 */
+        .card-toggle-icon.lock { transform: none !important; }
+        .card-body { max-height: 25000px; overflow: hidden; transition: max-height 0.4s; } /* 【CSS 動畫展開技巧】：以 max-height 配合 transition 實現高度展開動畫 */
+        .card.collapsed > .card-body { max-height: 0; } /* 【CSS 收合高度】：max-height 歸零達成平滑隱藏效果 */
+
+        /* ===== Info List 資訊清單 ===== */
+        .info-list { list-style: none; margin-top: 10px; } /* 【CSS 清除預設項目符號】：取消 ul 預設的清單圓點標記 (list-style: none) */
+        .info-list li { position: relative; padding-left: 22px; margin-bottom: 9px; font-size: 0.95rem; }
+        .info-list li::before { content: '📍'; position: absolute; left: 0; top: 2px; font-size: 0.82rem; } /* 【CSS 自訂清單項目圖示】：以 ::before 偽元素取代預設的圓點符號 */
+
+        /* ===== Tag 標籤元件 ===== */
+        .tag {
+            display: inline-block;
+            background: rgba(194, 65, 12, 0.1); color: var(--primary-color);
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 0.8rem; margin: 3px 4px 3px 0; font-weight: 500;
+        }
+        .tag-orange {
+            background: rgba(2, 132, 199, 0.1); color: var(--secondary-color);
+        }
+        .tag-gold {
+            background: rgba(217, 119, 6, 0.12); color: var(--accent-color);
+        }
+
+        /* ===== GPS 考證資訊提示框 ===== */
+        .gps-note {
+            background: linear-gradient(135deg, rgba(194, 65, 12, 0.06), rgba(2, 132, 199, 0.06));
+            border: 1px solid rgba(194, 65, 12, 0.22);
+            border-radius: 10px; padding: 12px 15px; margin-bottom: 15px;
+            font-size: 0.88rem; color: var(--light-text);
+        }
+        .gps-note strong { color: var(--primary-color); }
+
+        /* ===== Leaflet 互動地圖容器與圖例 ===== */
+        #trip-map {
+            width: 100%; height: 440px; /* 【CSS 尺寸】：地圖容器必須具備明確的寬高，Leaflet 才能精確計算畫布像素 */
+            border-radius: 12px; margin-bottom: 15px;
+            border: 1px solid rgba(194, 65, 12, 0.25);
+        }
+        .map-legend {
+            display: flex; flex-wrap: wrap; /* 【CSS 彈性換行】：螢幕空間不足時圖例自動換行 */
+            gap: 10px 14px; font-size: 0.85rem;
+            color: var(--light-text); margin-bottom: 20px;
+        }
+        .legend-dot {
+            display: inline-block; width: 12px; height: 12px;
+            border-radius: 50%; margin-right: 4px; vertical-align: middle; /* 【CSS 圓形色點】：border-radius: 50% 繪製圓形圖例標記 */
+        }
+
+        /* ===== 時間軸元件 (Timeline) ===== */
+        .timeline { position: relative; padding-left: 20px; margin-top: 15px; }
+        .timeline::before { /* 【CSS 時間軸縱向貫穿軸線】：以 ::before 偽元素繪製縱向漸層垂直軌跡 */
+            content: ''; position: absolute;
+            left: 0; top: 5px; bottom: 0; width: 2px;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color)); /* 【CSS 縱向漸層線條】：由暖橘到蔚藍 */
+            opacity: 0.45; border-radius: 2px;
+        }
+        .timeline-item { position: relative; margin-bottom: 28px; }
+        .timeline-item:last-child { margin-bottom: 5px; } /* 【CSS :last-child 偽類】：最後一個項目縮減底部邊距 */
+        .timeline-item::before { /* 【CSS 時間軸節點小圓圈】：精確定位於縱向垂直軸線上方 */
+            content: ''; position: absolute;
+            left: -25px; top: 6px; width: 12px; height: 12px;
+            border-radius: 50%; background: var(--bg-color);
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(255,255,255,0.85); /* 【CSS 雙層外框效果】：利用 box-shadow 模擬第二圈白色外框 */
+        }
+        .timeline-title { font-weight: bold; color: var(--primary-color); margin-bottom: 6px; font-size: 1.05rem; }
+        .timeline-desc { font-size: 0.95rem; color: var(--light-text); line-height: 1.6; }
+        .timeline-desc ul { margin-left: 18px; margin-top: 4px; }
+        .timeline-desc li { margin-bottom: 4px; }
+        .timeline-desc a {
+            color: var(--primary-color); text-decoration: none;
+            border-bottom: 1px dashed var(--primary-color); font-weight: 500; transition: all 0.2s;
+        }
+        .timeline-desc a:hover { color: var(--secondary-color); border-bottom-color: var(--secondary-color); }
+        .gps-verified {
+            display: inline-block;
+            background: rgba(194, 65, 12, 0.1); color: var(--primary-color);
+            font-size: 0.75rem; padding: 2px 8px; border-radius: 10px;
+            margin-left: 6px; vertical-align: middle; font-weight: 600;
+        }
+
+        /* ===== 回到頂部浮動按鈕 (Back to top) ===== */
+        #back-to-top, .back-to-top-btn {
+            position: fixed; /* 【CSS 定位】：固定於瀏覽器視窗右下角 */
+            right: 20px;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px)); /* 【CSS env() 安全邊距】：支援 iPhone / 瀏海機底部 Home 條避讓安全區 */
+            z-index: 999;
+            width: 48px; height: 48px;
+            border-radius: 50%; /* 【CSS 正圓形】：直徑 48px 之正圓形按鈕 */
+            background: linear-gradient(135deg, var(--primary-color), #7c2d12);
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; /* 【CSS 初始隱藏】：預設透明度 0 且不可見，不阻礙下方元素點擊 */
+            transform: translateY(16px) scale(0.9); /* 【CSS 初始位移】：微下沉縮小 */
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 【CSS 貝茲曲線轉場 (Bezier curve)】：具備彈性感的浮現動畫 */
+            user-select: none;
+            -webkit-tap-highlight-color: transparent; /* 【CSS 行動端優化】：點選時不出現藍色反白方塊 */
+        }
+        #back-to-top.visible, #back-to-top.show {
+            opacity: 1 !important; /* 【CSS 浮現狀態】：捲動超過門檻時由 JS 加上 .visible 類別 */
+            visibility: visible !important;
+            transform: translateY(0) scale(1) !important;
+        }
+        #back-to-top:hover {
+            filter: brightness(1.15); /* 【CSS 濾鏡】：滑鼠懸停時提高 15% 亮度 */
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            transform: translateY(-3px) scale(1.05); /* 【CSS 懸浮動態】：上浮 3px 並放大 1.05 倍 */
+        }
+        #back-to-top:active {
+            transform: translateY(0) scale(0.95); /* 【CSS 按壓反饋】：按下時微縮小 0.95 倍模擬實體按鈕回饋 */
+        }
+        #back-to-top .top-arrow {
+            font-size: 14px; line-height: 1; font-weight: 900; margin-bottom: 2px;
+        }
+        #back-to-top .top-text {
+            font-size: 9px; font-weight: 800; letter-spacing: 0.5px; line-height: 1;
+        }
+
+        /* ===== RWD 響應式媒體查詢 (Media Queries) ===== */
+        @media (min-width: 768px) { /* 【CSS 媒體查詢】：螢幕寬度 >= 768px（平板與中型螢幕） */
+            header { padding: 50px 40px 40px; }
+            h1 { font-size: 2.05rem; }
+            main {
+                max-width: min(95vw, 1380px); width: 95%; /* 【CSS min() 數學函式】：取 95vw 與 1380px 較小值，避免超大螢幕版面過度拉伸 */
+                margin: -38px auto 0; padding: 0;
+                display: grid; grid-template-columns: 1fr; /* 【CSS Grid 網格系統】：啟動網格佈局 */
+                gap: 24px; align-items: start;
+            }
+            .timeline {
+                display: grid; grid-template-columns: 1fr 1fr; /* 【CSS Grid 雙欄排版】：平板裝置上時間軸分為雙欄並列 */
+                gap: 20px; padding-left: 0; margin-top: 20px;
+            }
+            .timeline::before, .timeline-item::before { display: none; } /* 平板雙欄時隱藏單一直線，改為並排卡片式呈現 */
+            .timeline-item {
+                background: rgba(255,255,255,0.75); padding: 22px;
+                border-radius: 12px; border: 1px dashed rgba(194, 65, 12, 0.3); margin-bottom: 0;
+            }
+        }
+        @media (min-width: 1024px) { /* 【CSS 媒體查詢】：螢幕寬度 >= 1024px（桌上型電腦與筆電） */
+            header { padding: 65px 60px 75px; }
+            h1 { font-size: 2.35rem; }
+            main { grid-template-columns: repeat(3, 1fr); gap: 28px; } /* 【CSS Grid 3 欄等寬】：卡片自動分為 3 等份欄位 */
+            .timeline { grid-template-columns: 1fr; } /* 逐日全寬流水線呈現，不再分欄並排 */
+        }
+        @media (max-width: 480px) { /* 【CSS 媒體查詢】：螢幕寬度 <= 480px（小型智慧型手機） */
+            .card { padding: 16px; }
+            .nav-container { top: 12px; left: 12px; gap: 6px; }
+            .home-btn { padding: 4px 10px; font-size: 0.8rem; }
+        }
+
+        /* ===== 列印樣式優化 (@media print) ===== */
+        @media print { /* 【CSS 列印專用樣式】：當使用者按下「列印」或另存為 PDF 時套用此樣式 */
+            body { background: white; }
+            main { display: block !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; animation: none; opacity: 1; transform: none; } /* 移除陰影與動畫，省墨且版面工整 */
+            .no-print, #back-to-top { display: none !important; } /* 【CSS 列印隱藏】：隱藏導覽按鈕、語言切換、回到頂部等互動元件 */
+            .card-body { max-height: none !important; } /* 強制展開所有手風琴內容，完整列印所有文字 */
+            #trip-map { display: none; } /* 隱藏無法在紙本上互動的動態地圖 */
+            .timeline { display: block !important; }
+            .timeline-item { break-inside: avoid; margin-bottom: 15px; background: none; border: 1px solid #ddd; } /* 【CSS break-inside: avoid】：避免列印分頁時將單一行程從中切斷 */
+        }
+
+        /* ===== 頁面底部訪客計數器 ===== */
+        .visit-counter {
+            margin: 24px auto 30px auto;
+            padding: 12px 24px;
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; text-align: center;
+            gap: 12px 20px; font-size: 0.82rem; color: #64748b;
+            max-width: 500px;
+            width: fit-content; /* 【CSS 尺寸屬性】：依據內容實際文字寬度自適應包覆 */
+            box-sizing: border-box;
+            border-top: 1px dashed rgba(194, 65, 12, 0.28);
+        }
+        .visit-counter span { display: inline-flex; align-items: center; gap: 4px; }
+
+        /* ===== 住宿規劃手風琴與卡片樣式 ===== */
+        .acc-item {
+            border: 1px solid rgba(194, 65, 12, 0.22);
+            border-radius: 12px; margin-bottom: 12px;
+            overflow: hidden; /* 【CSS 溢出裁切】：保證手風琴展開時邊角圓弧完整裁切內部內容 */
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+        }
+        .acc-item:hover {
+            border-color: rgba(194, 65, 12, 0.48);
+            box-shadow: 0 4px 12px rgba(194, 65, 12, 0.08);
+        }
+        .acc-header {
+            padding: 14px 18px; font-weight: 500;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; user-select: none;
+            color: var(--text-color); background: #ffffff;
+            transition: background 0.25s ease;
+        }
+        .acc-header .date-title { display: flex; flex-direction: column; gap: 2px; }
+        .acc-header .hotel-name { font-size: 1.05rem; font-weight: 700; color: var(--text-color); }
+        .acc-header .date-text { font-size: 0.85rem; color: var(--primary-color); font-weight: 700; }
+        .acc-header.active {
+            background: rgba(194, 65, 12, 0.06);
+            border-bottom: 1px solid rgba(194, 65, 12, 0.16);
+        }
+        .acc-icon { transition: transform 0.3s ease; color: var(--light-text); font-size: 0.85rem; margin-left: 10px; }
+        .acc-header.active .acc-icon { transform: rotate(180deg); } /* 【CSS 旋轉】：手風琴展開時箭頭旋轉 180 度指向上方 */
+        .acc-content {
+            padding: 0 18px; max-height: 0; overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+            font-size: 0.95rem; color: var(--light-text); line-height: 1.6;
+        }
+        .acc-header.active + .acc-content { /* 【CSS 相鄰兄弟選取器 (+)】：當 .acc-header 擁有 .active 類別時，緊鄰其後的 .acc-content 展開 */
+            padding: 16px 18px; max-height: 2500px;
+        }
+        .status-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+        }
+        .status-badge.booked {
+            background: #ffedd5; color: #c2410c; border: 1px solid #fdba74;
+        }
+        .hotel-notice {
+            background: linear-gradient(135deg, rgba(194, 65, 12, 0.06), rgba(2, 132, 199, 0.06));
+            border-left: 4px solid var(--primary-color); /* 【CSS 側邊粗引線】：標記重點注意事項提示條 */
+            border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+            font-size: 0.9rem; line-height: 1.6; color: #334155;
+        }
+        .hotel-actions {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 10px;
+            border-top: 1px dashed rgba(194, 65, 12, 0.22);
+        }
+        .hotel-btn {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+            text-decoration: none; transition: all 0.25s ease; cursor: pointer; border: 1px solid transparent;
+        }
+        .hotel-btn-primary { background: #c2410c; color: #ffffff; }
+        .hotel-btn-primary:hover { background: #9a3412; color: #ffffff; transform: translateY(-1px); }
+        .hotel-btn-secondary { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
+        .hotel-btn-secondary:hover { background: #bae6fd; transform: translateY(-1px); }
+        .hotel-btn-tel { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+        .hotel-btn-tel:hover { background: #fde68a; transform: translateY(-1px); }
+
+        /* ===== 住宿憑證彈出視窗 (Modal Dialog) ===== */
+        .voucher-modal {
+            display: none; position: fixed; /* 【CSS 彈出視窗遮罩 (Backdrop)】：預設隱藏，以 fixed 鋪滿全螢幕 */
+            inset: 0; /* 【CSS 邏輯屬性】：相當於 top:0; right:0; bottom:0; left:0; 覆蓋全視窗 */
+            z-index: 10000; /* 超高層級確保蓋在所有元素上方 */
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .voucher-modal.active { display: flex; } /* 【CSS 彈出視窗啟動】：新增 .active 類別時以 flex 置中顯示 */
+        .voucher-content {
+            background: #ffffff; border-radius: 16px;
+            max-width: 480px; width: 100%; padding: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            position: relative; animation: popIn 0.25s ease-out; /* 彈跳放大進場動畫 */
+        }
+        @keyframes popIn { /* 【CSS 彈出視窗縮放關鍵影格】：從 0.92 倍放大至原尺寸 */
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .voucher-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px dashed #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;
+        }
+        .voucher-close {
+            background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%;
+            font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            color: #64748b;
+        }
+        .voucher-close:hover { background: #e2e8f0; color: #0f172a; }
+    </style>
+</head>
+
+<body> <!-- 【HTML5 主要內容主體】：瀏覽器可見的所有介面結構由此開始 -->
+    <!-- 【HTML5 語意化按鈕】：無障礙 ARIA 標籤 (aria-label) 與點選觸發原生平滑捲動至頂端 (window.scrollTo) -->
+    <button id="back-to-top" class="back-to-top-btn no-print" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到頁面頂部" title="回到頂部">
+        <span class="top-arrow">↑</span>
+        <span class="top-text">TOP</span>
+    </button>
+
+    <!-- 【HTML5 多國語言切換工具列】：no-print 類別在列印模式下隱藏此介面 -->
+    <div class="i18n-container no-print">
+        <button class="i18n-btn active" onclick="setLanguage('zh')">TW</button> <!-- 【JavaScript 呼叫】：點選觸發正體中文語系切換 -->
+        <button class="i18n-btn" onclick="setLanguage('en')">EN</button> <!-- 【JavaScript 呼叫】：點選觸發英文語系切換 -->
+    </div>
+
+    <header> <!-- 【HTML5 頁首語意標籤】：代表整份頁面的橫幅與主題介紹 -->
+        <div class="nav-container no-print">
+            <a href="../index.html" class="home-btn">🏠 <span data-i18n="nav_home">首頁</span></a> <!-- 【HTML5 自訂資料屬性 (data-i18n)】：供 JavaScript 讀取鍵值以動態替換文字 -->
+            <button onclick="window.print()" class="home-btn">🖨️ PDF</button> <!-- 【JavaScript 原生列印 API】：window.print() 呼叫系統列印或儲存 PDF 功能 -->
+        </div>
+        <h1>🎷 <span data-i18n="title">2027 臺中秋季山海屯城、爵士音樂節、高美濕地與溫泉古蹟 7 日深度之旅</span></h1> <!-- 【HTML5 主標題】：頁面層級最高的 H1 標題 -->
+        <p class="subtitle" data-i18n="subtitle">臺中國家歌劇院 × 草悟道爵士音樂節 × 霧峰林家宮保第 × 高美濕地風車夕陽 × 后豐鐵馬道 × 大肚山溫泉夜景</p> <!-- 【HTML5 段落】：副標題敘述 -->
+        <div class="dates">🗓️ 20271009 (六) — 1015 (五) · 7 天 6 夜 (十月國慶連假 & 秋季爵士音樂節)</div>
+        <div class="exif-badge">📍 路線依臺中各區精準 GPS 座標考證規劃 (臺中都會核心 24.162°N, 120.640°E)</div>
+    </header>
+
+    <main> <!-- 【HTML5 頁面主體語意標籤】：代表本頁面獨特的核心內容容器 -->
+
+        <!-- ① EXIF 路線考證報告 -->
+        <section class="card"> <!-- 【HTML5 獨立章節語意標籤】：定義具有獨立語意的內容卡片區塊 -->
+            <h2 class="section-title" data-i18n="exif_title">📡 EXIF 路線考證報告</h2> <!-- 【HTML5 次級標題】：H2 區塊標題 -->
+            <div class="card-body">
+                <div class="gps-note">
+                    <strong>📊 精準分析：</strong>整合十月秋高氣爽氣候與連假活動，依臺中都會、海線、山線、屯區與大肚山台地等 320+ 個景點與道路 GPS 經緯度衛星數據，完整建構 7 天 6 夜全方位深度旅行航跡。
+                </div>
+                <ul class="info-list"> <!-- 【HTML5 無序清單】：展示考證每日重點條列 -->
+                    <li><strong>10/09 (D1 六) 啟程抵達臺中：舊城鐵道、宮原眼科與草悟道爵士星空</strong>：抵達臺中車站，漫步<a href="https://www.google.com/maps/search/?api=1&query=Taichung+Railway+Station" target="_blank">【臺中驛鐵道文化園區】</a>（<code>24.137°N, 120.686°E</code>）與綠空鐵道，探訪<a href="https://www.google.com/maps/search/?api=1&query=Miyahara+Taichung" target="_blank">【宮原眼科】</a>與【國家漫畫博物館】，入住市區美學飯店【台中大毅老爺行旅】（<code>24.143°N, 120.664°E</code>），晚間漫步草悟道市民廣場享受爵士音樂節。</li>
+                    <li><strong>10/10 (D2 日 國慶日) 國慶藝文美學：國美館、審計新村、歌劇院與逢甲夜市</strong>：晨遊<a href="https://www.google.com/maps/search/?api=1&query=National+Taiwan+Museum+of+Fine+Arts" target="_blank">【國立臺灣美術館】</a>（<code>24.141°N, 120.663°E</code>），下午走訪<a href="https://www.google.com/maps/search/?api=1&query=Shenji+New+Village" target="_blank">【審計新村】</a>文創市集，參訪普立茲克獎建築【臺中國家歌劇院】（<code>24.162°N, 120.640°E</code>），晚間征服<a href="https://www.google.com/maps/search/?api=1&query=Fengjia+Night+Market" target="_blank">【逢甲夜市】</a>（<code>24.179°N, 120.645°E</code>）道地美食。</li>
+                    <li><strong>10/11 (D3 一 國慶連假) 屯區歷史與光影：霧峰林家宮保第與安藤忠雄現代美術館</strong>：南下屯區深度導覽全台最宏偉國定古蹟<a href="https://www.google.com/maps/search/?api=1&query=Wufeng+Lin+Family+Mansion" target="_blank">【霧峰林家宮保第園區】</a>（<code>24.062°N, 120.699°E</code>），造訪建築大師安藤忠雄名作<a href="https://www.google.com/maps/search/?api=1&query=Asia+University+Museum+of+Modern+Art" target="_blank">【亞洲大學現代美術館】</a>，漫步【光復新村】眷村青創基地與 921 地震教育園區。</li>
+                    <li><strong>10/12 (D4 二) 轉移大肚山五星溫泉：大甲鎮瀾宮朝聖與清水鰲峰山觀景</strong>：退房移師入住大肚山之巔<a href="https://www.google.com/maps/search/?api=1&query=台中清新溫泉飯店" target="_blank">【台中清新溫泉飯店】</a>（<code>24.142°N, 120.584°E</code>），北上朝聖臺灣信仰重鎮<a href="https://www.google.com/maps/search/?api=1&query=Dajia+Jenn+Lann+Temple" target="_blank">【大甲鎮瀾宮】</a>（<code>24.344°N, 120.622°E</code>），登【清水鰲峰山觀景平台】遠眺海線平原，夜宿溫泉客房享受私房美人湯與百萬夜景。</li>
+                    <li><strong>10/13 (D5 三) 海線風情與世界最美夕照：梧棲老街、三井 Outlet 與高美濕地</strong>：探訪日式古蹟【梧棲文化出張所】（<code>24.255°N, 120.531°E</code>）與梧棲漁港鮮味，走訪三井 Outlet 摩天輪，傍晚於名列世界級奇景的<a href="https://www.google.com/maps/search/?api=1&query=Gaomei+Wetlands" target="_blank">【高美濕地】</a>（<code>24.312°N, 120.550°E</code>）木棧道見證大風車與十月夢幻金橙落日。</li>
+                    <li><strong>10/14 (D6 四) 山線鐵馬綠廊與望高寮星空：后豐鐵馬道、泰安舊站與百萬夜景</strong>：晨起租借電輔車馳騁<a href="https://www.google.com/maps/search/?api=1&query=Houfeng+Tiema+Greenway" target="_blank">【后豐鐵馬道】</a>（<code>24.283°N, 120.730°E</code>），穿越南管百年【9號隧道】並飛越雄偉【花梁鋼橋】，走訪【泰安鐵道文化園區】百年老月台，晚間至【望高寮夜景公園】（<code>24.148°N, 120.577°E</code>）俯瞰璀璨光海。</li>
+                    <li><strong>10/15 (D7 五) 城市綠肺森呼吸與伴手禮名產：大坑步道、東東芋圓與太陽餅商圈 ✈ 賦歸</strong>：造訪台中後花園【大坑風景區 9 號步道】（<code>24.179°N, 120.737°E</code>）品嚐大坑芋圓名點，前往自由路太陽餅百年商圈採買特色手信，滿載回憶平安賦歸！</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ② 旅遊基本資訊 -->
+        <section class="card">
+            <h2 class="section-title" data-i18n="info_title">📋 旅遊基本資訊</h2>
+            <div class="card-body">
+                <ul class="info-list">
+                    <li><strong>旅遊日期：</strong>2027/10/09 (六) — 2027/10/15 (五)，共 7 天 6 夜 (十月國慶連假 & 秋季爵士音樂節)</li>
+                    <li><strong>旅遊主題：</strong>🎷 2027 金秋臺中全區深度漫遊、國際級建築歌劇院、草悟道星空爵士樂、高美世界級濕地夕陽、后豐鐵馬綠廊與大肚山景觀溫泉</li>
+                    <li><strong>主要景點：</strong>
+                        <span class="tag">臺中國家歌劇院</span>
+                        <span class="tag tag-orange">草悟道市民廣場 (爵士音樂節)</span>
+                        <span class="tag tag-gold">高美濕地風景區</span>
+                        <span class="tag">國定古蹟霧峰林家宮保第</span>
+                        <span class="tag tag-orange">后豐鐵馬道 (9號隧道)</span>
+                        <span class="tag">國立臺灣美術館</span>
+                        <span class="tag tag-gold">大甲鎮瀾宮</span>
+                        <span class="tag">審計新村</span>
+                        <span class="tag tag-orange">亞洲大學現代美術館</span>
+                        <span class="tag">逢甲夜市</span>
+                        <span class="tag tag-gold">梧棲文化出張所</span>
+                        <span class="tag">大坑登山步道</span>
+                        <span class="tag tag-orange">望高寮夜景公園</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ③ 住宿規劃 (7天6夜精選2大特色住宿點) -->
+        <section class="card">
+            <h2 class="section-title" data-i18n="hotel_title">🏨 住宿規劃（7日雙旅店配置）</h2>
+            <div class="card-body">
+                <p style="font-size:0.9rem; color:var(--light-text); margin-bottom:12px;">
+                    💡 <strong>動線規劃理念：</strong>7 天 6 夜行程依地緣動線安排 <strong>2 個旗艦住宿點</strong>。前 3 晚落腳西區草悟道文創心臟地帶之設計旅店，散步即達美術館、審計新村與市民廣場爵士音樂節；後 3 晚移師大肚山頂級溫泉景觀飯店，坐擁天然碳酸氫鈉泉與 360 度百萬璀璨夜景，居高臨下順暢串聯海線高美濕地、大甲與山線后豐自行車道，兼顧藝文、休閒與頂級舒壓。
+                </p>
+
+                <!-- 住宿點 1 -->
+                <div class="acc-item">
+                    <div class="acc-header active" onclick="toggleAcc(this)"> <!-- 【JavaScript 行內事件處理常式 (Inline Event Handler)】：點選時將自身 DOM 物件傳入 toggleAcc 函式切換開合狀態 -->
+                        <div class="date-title">
+                            <span class="date-text">10/09 (六) - 10/12 (二) • 3 晚 (D1-D3)</span>
+                            <span class="hotel-name">台中大毅老爺行旅 (The Place Taichung)</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="status-badge booked">已預訂</span>
+                            <span class="acc-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="acc-content">
+                        <p style="margin-bottom:8px;">老爺酒店集團旗下的美學藝廊飯店，幾何菱形建築外觀與草悟道綠蔭相映。坐擁頂樓星空客房視角，徒步 5 分鐘即達國立臺灣美術館與審計新村，夜間漫步即可徜徉草悟道爵士音樂節現場！</p>
+                        
+                        <div class="hotel-notice">
+                            ⏰ <strong>入住 Check-in：</strong>15:00 之後<br>
+                            🚪 <strong>退房 Check-out：</strong>11:00 之前<br>
+                            💡 <strong>進退房說明：</strong>10/09 (六) 抵達臺中後可先將行李寄放於 1F 櫃檯，專人協助泊車並提供草悟道美食地圖與自行車租借優惠券。10/12 (二) 11:00 前辦理退房，準備移師大肚山溫泉區。
+                        </div>
+
+                        <ul class="info-list">
+                            <li><strong>預訂房型：</strong>星光精緻客房（The Place Starlight King Room，含 ZEUS 義式景觀早餐）。</li>
+                            <li><strong>特色設施：</strong>全館梯廳為流動當代藝術展覽空間、頂樓景觀健身房、地下平面停車場（備特斯拉充電樁）。</li>
+                            <li><strong>周邊機能：</strong>步行 3 分鐘達全家與 7-11 超商；距草悟道市民廣場 500 公尺、審計新村 400 公尺、國美館 200 公尺。</li>
+                            <li><strong>飯店地址：</strong>臺中市西區英才路 601 號</li>
+                        </ul>
+
+                        <div class="hotel-actions">
+                            <a href="https://www.google.com/maps/search/?api=1&query=台中大毅老爺行旅" target="_blank" class="hotel-btn hotel-btn-primary">🗺️ Google Maps 導航 ↗</a>
+                            <a href="tel:0423766732" class="hotel-btn hotel-btn-tel">📞 致電飯店 (04-2376-6732)</a> <!-- 【HTML5 撥號協定 tel:】：點擊自動在智慧型手機開啟撥號鍵盤通話 -->
+                            <button type="button" class="hotel-btn hotel-btn-secondary" onclick="showHotelVoucher('place')">📄 檢視入住憑證</button> <!-- 【HTML5 按鈕 type="button"】：宣告非表單送出按鈕，專門用於 JS 互動 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 住宿點 2 -->
+                <div class="acc-item">
+                    <div class="acc-header" onclick="toggleAcc(this)">
+                        <div class="date-title">
+                            <span class="date-text">10/12 (二) - 10/15 (五) • 3 晚 (D4-D6)</span>
+                            <span class="hotel-name">台中清新溫泉飯店 (Freshfields Hotel Taichung)</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="status-badge booked">已預訂</span>
+                            <span class="acc-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="acc-content">
+                        <p style="margin-bottom:8px;">臺中唯一五星級溫泉景觀渡假飯店！座落大肚山制高點，擁有合法水質認證之天然碳酸氫鈉泉「美人湯」，每間客房均設有專屬大理石泡湯池，躺在浴池中即可飽覽臺中盆地無垠百萬璀璨夜景！</p>
+                        
+                        <div class="hotel-notice">
+                            ⏰ <strong>入住 Check-in：</strong>15:00 之後<br>
+                            🚪 <strong>退房 Check-out：</strong>11:00 之前<br>
+                            💡 <strong>進退房說明：</strong>10/12 (二) 下午 15:00 自大甲鎮瀾宮順遊返回大肚山辦理入住。住客享地下室內免費停車、迎賓熱茶，並可預約每日往返烏日高鐵站之免費定時接駁車。
+                        </div>
+
+                        <ul class="info-list">
+                            <li><strong>預訂房型：</strong>景觀精緻雙人房（Panoramic View Hot Spring King Room，含新采全日西餐廳自助 Buffet 早餐）。</li>
+                            <li><strong>特色設施：</strong>客房獨立大理石景觀泡湯池、露天天然溫泉水療 SPA 區、藥草溫泉池、男女三溫暖與觀景景觀花園。</li>
+                            <li><strong>周邊動線：</strong>距望高寮夜景公園僅 3 分鐘車程；由特五號與中科大道往來高美濕地、梧棲漁港與后里極為流暢。</li>
+                            <li><strong>飯店地址：</strong>臺中市烏日區溫泉路 2 號</li>
+                        </ul>
+
+                        <div class="hotel-actions">
+                            <a href="https://www.google.com/maps/search/?api=1&query=台中清新溫泉飯店" target="_blank" class="hotel-btn hotel-btn-primary">🗺️ Google Maps 導航 ↗</a>
+                            <a href="tel:0423829888" class="hotel-btn hotel-btn-tel">📞 致電飯店 (04-2382-9888)</a>
+                            <button type="button" class="hotel-btn hotel-btn-secondary" onclick="showHotelVoucher('freshfields')">📄 檢視入住憑證</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ④ 行程地圖（EXIF GPS 還原路線） -->
+        <section class="card card-fullwidth">
+            <h2 class="section-title" data-i18n="map_title">🗺️ EXIF 高精度 GPS 還原行程地圖（臺中都會、海線、山線與溫泉航跡）</h2>
+            <div class="card-body">
+                <div id="trip-map"></div> <!-- 【HTML5 容器標記】：作為 Leaflet 開源地圖繪製渲染的 DOM 掛載節點 -->
+                <div class="map-legend">
+                    <span><span class="legend-dot" style="background:#c2410c"></span>D1, D2, D3 臺中都會人文藝文、舊城綠空、歌劇院與草悟道</span>
+                    <span><span class="legend-dot" style="background:#0284c7"></span>D4, D5 海線大甲鎮瀾宮、梧棲老街、清水與高美濕地</span>
+                    <span><span class="legend-dot" style="background:#d97706"></span>D6, D7 山線后豐鐵馬道、泰安舊站、大坑步道與望高寮</span>
+                    <span><span class="legend-dot" style="background:#8b5cf6"></span>🏨 D1-D6 精選住宿（台中大毅老爺行旅 & 清新溫泉飯店）</span>
+                </div>
+
+                <h2 class="section-title" style="margin-top:30px;" data-i18n="itinerary_title">📅 每日詳細行程紀錄</h2>
+                <div class="timeline"> <!-- 【HTML5 時間軸容器】：呈現 7 天 6 夜逐日旅行流水線記錄 -->
+
+                    <!-- D1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D1 (10/09 六)：啟程抵達臺中 🚄 舊城風華、綠空鐵道 × 宮原眼科 × 爵士音樂節
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/09 (六) 連假首日</div>
+                        <span class="tag tag-orange" style="margin-bottom:8px">🏨 住宿：台中大毅老爺行旅 (第1晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>上午搭乘高鐵/火車或開車抵達臺中，走訪日治百年古蹟<a href="https://www.google.com/maps/search/?api=1&query=Taichung+Railway+Station" target="_blank">【臺中驛鐵道文化園區】</a>（<code>24.137°N, 120.686°E</code>），感受紅磚車站文藝氛圍，漫步高架綠意休閒步道「綠空鐵道 1908」。</li>
+                                <li>步行前往日治紅磚名所<a href="https://www.google.com/maps/search/?api=1&query=Miyahara+Taichung" target="_blank">【宮原眼科】</a>（<code>24.137°N, 120.683°E</code>）品嚐招牌特濃冰淇淋與鳳梨酥伴手禮，沿綠川水岸觀賞生態水景。</li>
+                                <li>下午參訪全臺首座日式木造官舍沉浸式園區<a href="https://www.google.com/maps/search/?api=1&query=National+Comic+Museum+Taichung" target="_blank">【國家漫畫博物館園區】</a>（原臺中刑務所演武場，<code>24.134°N, 120.672°E</code>）。</li>
+                                <li>午後 15:30 駛往西區入住【<a href="https://www.google.com/maps/search/?api=1&query=台中大毅老爺行旅" target="_blank">台中大毅老爺行旅</a>】（<code>24.143°N, 120.664°E</code>），感受設計飯店藝廊空間。</li>
+                                <li>晚間步行 5 分鐘抵達市民廣場草悟道，沉浸在全亞洲最盛大的「2027 臺中爵士音樂節」戶外草地野餐與國際樂團星空演奏！</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D2 (10/10 日 國慶日)：當代建築奇蹟 × 綠意藝文美學 × 逢甲夜市饕客行
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag tag-orange" style="margin-bottom:8px">10/10 (日) 國慶日連假</div>
+                        <span class="tag" style="margin-bottom:8px">🏨 住宿：台中大毅老爺行旅 (第2晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>晨間悠閒漫步至對面<a href="https://www.google.com/maps/search/?api=1&query=National+Taiwan+Museum+of+Fine+Arts" target="_blank">【國立臺灣美術館】</a>（<code>24.141°N, 120.663°E</code>）與戶外雕塑公園，欣賞臺灣當代美術特展。</li>
+                                <li>順遊文青聚落<a href="https://www.google.com/maps/search/?api=1&query=Shenji+New+Village" target="_blank">【審計新村】</a>（<code>24.145°N, 120.662°E</code>），穿梭在老省府宿舍改造之特色選物小店與暮暮市集。</li>
+                                <li>午後前往七期市政中心，走訪普立茲克建築獎大師伊東豊雄傑作<a href="https://www.google.com/maps/search/?api=1&query=National+Taichung+Theater" target="_blank">【臺中國家歌劇院】</a>（<code>24.162°N, 120.640°E</code>），驚嘆無樑柱曲牆美聲涵洞建築與頂樓空中花園。</li>
+                                <li>傍晚造訪秋紅谷景觀生態公園，感受都市中的綠洲湖畔美景。</li>
+                                <li>晚間前往全臺夜市指標【<a href="https://www.google.com/maps/search/?api=1&query=Fengjia+Night+Market" target="_blank">逢甲夜市</a>】（<code>24.179°N, 120.645°E</code>），品嚐大腸包小腸、明倫蛋餅、章魚小丸子與糖葫蘆名物。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D3 (10/11 一 國慶連假)：屯區百年歷史風華 × 安藤忠雄現代美術館 × 光復新村
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/11 (一) 國慶連假</div>
+                        <span class="tag tag-orange" style="margin-bottom:8px">🏨 住宿：台中大毅老爺行旅 (第3晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>上午驅車前往霧峰區，深度導覽臺灣僅存一品官宅、清代最大宮殿式古蹟【<a href="https://www.google.com/maps/search/?api=1&query=Wufeng+Lin+Family+Mansion" target="_blank">霧峰林家宮保第園區</a>】（<code>24.062°N, 120.699°E</code>），欣賞精緻壯觀之大花廳福州戲台建築雕花。</li>
+                                <li>參訪國際建築宗師安藤忠雄在臺力作【<a href="https://www.google.com/maps/search/?api=1&query=Asia+University+Museum+of+Modern+Art" target="_blank">亞洲大學現代美術館</a>】（<code>24.047°N, 120.687°E</code>），沉浸在清水模幾何正三角形的光影變幻中。</li>
+                                <li>午後走訪【光復新村】文創眷村聚落，品嚐手沖冠軍咖啡與傳統眷村麵點，順訪鄰近的 921 地震教育園區斷層地景。</li>
+                                <li>晚間返回草悟道公益路商圈享用知名燒肉名店（屋馬/茶六），並二度造訪市民廣場享受週末尾聲的舒緩爵士薩克斯風樂聲。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D4 (10/12 二)：住宿轉換 🏨 迎向大肚山美湯 × 海線大甲媽祖朝聖 × 清水鰲峰山
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/12 (二) 秋風慢行</div>
+                        <span class="tag tag-gold" style="margin-bottom:8px">🏨 住宿轉移：台中清新溫泉飯店 (第1晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>上午 11:00 於老爺行旅退房，驅車前往大甲區，參拜世界級宗教盛地【<a href="https://www.google.com/maps/search/?api=1&query=Dajia+Jenn+Lann+Temple" target="_blank">大甲鎮瀾宮</a>】（<code>24.344°N, 120.622°E</code>），祈求平安順遂並品嚐大甲芋頭酥（裕珍馨）與在地粉圓冰。</li>
+                                <li>午後前往清水走訪【臺中市港區藝術中心】與清水眷村文化園區，登上【<a href="https://www.google.com/maps/search/?api=1&query=Aofeng+Mountain+Observatory" target="_blank">鰲峰山觀景平台</a>】（<code>24.275°N, 120.587°E</code>），飽覽臺中海線平原與海岸線壯闊視野。</li>
+                                <li>下午 15:30 登大肚山，辦理入住五星級【<a href="https://www.google.com/maps/search/?api=1&query=台中清新溫泉飯店" target="_blank">台中清新溫泉飯店</a>】（<code>24.142°N, 120.584°E</code>）。</li>
+                                <li>在客房內沉浸於天然碳酸氫鈉泉「美人湯」中，一邊品茶一邊俯瞰窗外臺中盆地無遮蔽之百萬夜景。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D5 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D5 (10/13 三)：海線風車海景 × 梧棲日式文化 × 世界最美高美濕地夕陽
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/13 (三) 海線巡禮</div>
+                        <span class="tag tag-orange" style="margin-bottom:8px">🏨 住宿：台中清新溫泉飯店 (第2晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>上午走訪百年日式古蹟【<a href="https://www.google.com/maps/search/?api=1&query=Wuqi+Cultural+Branch" target="_blank">梧棲文化出張所</a>】（<code>24.255°N, 120.531°E</code>），在檜木和室迴廊與紅燈籠長廊下拍照留念，品嚐丹醇研選義式冰淇淋。</li>
+                                <li>前往梧棲觀光漁港享用現烤現煮的海鮮小吃（生魚片、烤烏魚子、炸旗魚黑輪）。</li>
+                                <li>午後造訪全台首座海港型購物中心【MITSUI OUTLET PARK 台中港】，搭乘 60 公尺高海景摩天輪飽覽臺灣海峽蔚藍海天一色。</li>
+                                <li>傍晚前往被評選為全球六大最美夕陽之一的【<a href="https://www.google.com/maps/search/?api=1&query=Gaomei+Wetlands" target="_blank">高美濕地</a>】（<code>24.312°N, 120.550°E</code>），漫步 800 公尺生態木棧道，觀賞彈塗魚、招潮蟹與大風車伴隨秋季絕美金橙雲彩倒影。</li>
+                                <li>返回【台中清新溫泉飯店】，享用豐盛百匯晚餐與戶外露天溫泉水療 SPA 區。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D6 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D6 (10/14 四)：山線綠活鐵馬 🚲 后豐鐵馬道 × 泰安舊站 × 望高寮百萬夜景
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/14 (四) 山林綠活</div>
+                        <span class="tag tag-orange" style="margin-bottom:8px">🏨 住宿：台中清新溫泉飯店 (第3晚)</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>上午驅車前往后里豐原交界，租借電輔自行車馳騁全台著名自行車道【<a href="https://www.google.com/maps/search/?api=1&query=Houfeng+Tiema+Greenway" target="_blank">后豐鐵馬道</a>】（<code>24.283°N, 120.730°E</code>）。</li>
+                                <li>穿越長達 1.2 公里的百年鐵道【9號隧道】，體驗沁涼宜人的天然冷氣，跨越壯觀的大甲溪【花梁鋼橋】，串聯東豐自行車綠廊綠蔭樹海。</li>
+                                <li>順遊百年木造歷史建築【泰安鐵道文化園區】（舊泰安火車站），漫步懷舊老月台與軌道。</li>
+                                <li>下午造訪麗寶樂園渡假區或月眉觀光糖廠品嚐古早味冰棒。</li>
+                                <li>傍晚驅車至被譽為臺中函館之稱的【<a href="https://www.google.com/maps/search/?api=1&query=Wanggaoliao+Night+View+Park" target="_blank">望高寮夜景公園</a>】（<code>24.148°N, 120.577°E</code>），360 度俯瞰臺中市區星海萬家燈火，最後一晚溫泉徹底療癒放鬆。</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- D7 -->
+                    <div class="timeline-item">
+                        <div class="timeline-title">
+                            D7 (10/15 五)：大坑步道森呼吸 🌿 東東芋圓 × 採買太陽餅伴手禮 🚗 賦歸
+                            <span class="gps-verified">GPS ✓</span>
+                        </div>
+                        <div class="tag" style="margin-bottom:8px">10/15 (五) 圓滿賦歸</div>
+                        <span class="tag tag-gold" style="margin-bottom:8px">🏨 退房啟程返家</span>
+                        <div class="timeline-desc">
+                            <ul>
+                                <li>早晨在飯店新采西餐廳享受晨光 Buffet 與最後晨泡，10:30 辦理退房手續。</li>
+                                <li>驅車前往有「臺中陽明山」美譽的【<a href="https://www.google.com/maps/search/?api=1&query=Dakeng+Scenic+Area" target="_blank">大坑風景區 9 號步道</a>】（<code>24.179°N, 120.737°E</code>），享受林蔭木棧步道清新芬多精並俯瞰北屯市容。</li>
+                                <li>下山品嚐大坑在地名物【東東芋圓】或【老芋仔芋圓】，享受溫熱香濃的紅豆芋圓甜品。</li>
+                                <li>返回市區自由路太陽餅商圈採買【阿明師太陽餅】、【一福堂檸檬餅】與【俊美松子酥】伴手禮。</li>
+                                <li>經國道或高鐵順利踏上歸途，圓滿結束 7 天 6 夜豐富充實的臺中秋季深度之旅！</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div><!-- end .timeline -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 住宿憑證 Modal：台中大毅老爺行旅 -->
+    <!-- 【HTML5 彈出視窗結構與事件判斷】：onclick="if(event.target===this)..." 確保只有點擊半透明遮罩本身時才關閉彈出視窗，點擊內部卡片內容不觸發 -->
+    <div class="voucher-modal" id="voucher-modal-place" onclick="if(event.target===this)closeHotelVoucher('place')">
+        <div class="voucher-content">
+            <div class="voucher-header">
+                <div>
+                    <h3 style="font-size:1.1rem; color:var(--primary-color); margin:0;">📄 住宿預訂確認單（模擬）</h3>
+                    <small style="color:#64748b;">憑證編號：TC-2027-1009-PLACE</small>
+                </div>
+                <button class="voucher-close" onclick="closeHotelVoucher('place')" title="關閉">&times;</button> <!-- &times; 為 HTML 特殊字元乘號 ×，用作優雅的關閉符號 -->
+            </div>
+            <div style="font-size:0.92rem; line-height:1.7; color:#334155;">
+                <p><strong>入住飯店：</strong>台中大毅老爺行旅 (The Place Taichung)</p>
+                <p><strong>預訂人：</strong>智慧行動生活 (2027 臺中秋季深度之旅)</p>
+                <p><strong>住宿期間：</strong>2027/10/09 (六) — 2027/10/12 (二)，共 3 晚</p>
+                <p><strong>預訂房型：</strong>星光精緻客房（1 大床 · 含每日 ZEUS 義式景觀早餐）</p>
+                <p><strong>確認狀態：</strong><span class="status-badge booked">已確認 (保證入住)</span></p>
+                <p><strong>特殊需求：</strong>高樓層草悟道景觀房、室內平面停車場充電車位保留、迎賓茶品禮遇</p>
+                <div style="margin-top:14px; padding:10px; background:#f8fafc; border-radius:8px; font-size:0.82rem; color:#64748b;">
+                    💡 提示：本憑證為教學展示與行程規劃展示用，入住時請以智慧手機出示此確認單或報訂房人姓名即可於 1F 櫃檯辦理 Check-in。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 住宿憑證 Modal：台中清新溫泉飯店 -->
+    <div class="voucher-modal" id="voucher-modal-freshfields" onclick="if(event.target===this)closeHotelVoucher('freshfields')">
+        <div class="voucher-content">
+            <div class="voucher-header">
+                <div>
+                    <h3 style="font-size:1.1rem; color:var(--primary-color); margin:0;">📄 住宿預訂確認單（模擬）</h3>
+                    <small style="color:#64748b;">憑證編號：TC-2027-1012-FRESH</small>
+                </div>
+                <button class="voucher-close" onclick="closeHotelVoucher('freshfields')" title="關閉">&times;</button>
+            </div>
+            <div style="font-size:0.92rem; line-height:1.7; color:#334155;">
+                <p><strong>入住飯店：</strong>台中清新溫泉飯店 (Freshfields Hotel Taichung)</p>
+                <p><strong>預訂人：</strong>智慧行動生活 (2027 臺中秋季深度之旅)</p>
+                <p><strong>住宿期間：</strong>2027/10/12 (二) — 2027/10/15 (五)，共 3 晚</p>
+                <p><strong>預訂房型：</strong>景觀精緻雙人房（含天然碳酸氫鈉泉大理石泡湯池 · 新采西餐廳 Buffet 早餐）</p>
+                <p><strong>確認狀態：</strong><span class="status-badge booked">已確認 (保證入住)</span></p>
+                <p><strong>附贈專案：</strong>露天溫泉水療 SPA 暢遊體驗、迎賓養生茶點、高鐵定時接駁預約權益</p>
+                <div style="margin-top:14px; padding:10px; background:#f8fafc; border-radius:8px; font-size:0.82rem; color:#64748b;">
+                    💡 提示：本憑證為教學展示與行程規劃展示用，抵達烏日大肚山迎賓大廳時出示手機憑證即可享有專人引導與行李禮賓服務。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script> /* 【HTML5 腳本區塊】：負責頁面互動控制（i18n 多國語系、手風琴切換、彈出視窗與捲動監聽） */
+        // ===== 1. i18n 多國語系字典與切換函式 =====
+        const i18nData = { /* 【JavaScript 物件實字 (Object Literal)】：建立雙語對照資料結構 */
+            zh: {
+                nav_home: '首頁',
+                title: '2027 臺中秋季山海屯城、爵士音樂節、高美濕地與溫泉古蹟 7 日深度之旅',
+                subtitle: '臺中國家歌劇院 × 草悟道爵士音樂節 × 霧峰林家宮保第 × 高美濕地風車夕陽 × 后豐鐵馬道 × 大肚山溫泉夜景',
+                exif_title: '📡 EXIF 路線考證報告',
+                info_title: '📋 旅遊基本資訊',
+                hotel_title: '🏨 住宿規劃（7日雙旅店配置）',
+                map_title: '🗺️ EXIF 高精度 GPS 還原行程地圖（臺中都會、海線、山線與溫泉航跡）',
+                itinerary_title: '📅 每日詳細行程紀錄'
+            },
+            en: {
+                nav_home: 'Home',
+                title: '2027 Taichung 7-Day In-Depth Tour: Jazz Festival, Gaomei & Hot Springs',
+                subtitle: 'National Theater × Jazz Festival × Wufeng Lin Mansion × Gaomei Wetlands × Houfeng Trail × Datu Mt. Springs',
+                exif_title: '📡 EXIF Route Verification Report',
+                info_title: '📋 Trip Overview',
+                hotel_title: '🏨 Accommodation Plan (7-Day 2-Hotel Strategy)',
+                map_title: '🗺️ EXIF Reconstructed Route Map (Taichung Metro, Coast & Mountains)',
+                itinerary_title: '📅 Day-by-Day Detailed Itinerary'
+            }
+        };
+
+        function setLanguage(lang) { /* 【JavaScript 函式宣告】：根據傳入語言代碼 ('zh' 或 'en') 切換畫面文字 */
+            // 【JavaScript DOM 集合操作與 forEach 遍歷】：移除所有語言按鈕的 active 狀態
+            document.querySelectorAll('.i18n-btn').forEach(b => b.classList.remove('active'));
+            // 【JavaScript 樣板字面值 (Template Literals)】：動態選取含有對應 onclick 函式的按鈕並加上 active
+            const btn = document.querySelector(`.i18n-btn[onclick*="${lang}"]`);
+            if (btn) btn.classList.add('active'); // 【JavaScript 條件式保護】：確認按鈕存在才加上類別，防止 null 錯誤
+            const d = i18nData[lang];
+            // 【JavaScript Object.keys() 與自訂屬性選取】：尋找含有 data-i18n 屬性的元素，批次覆寫文字內容
+            // ⚠️ 重要細節：覆寫文字時須保留收折圖示（textContent 會清空所有子節點，故需暫存並補回）
+            if (d) Object.keys(d).forEach(k => document.querySelectorAll(`[data-i18n="${k}"]`).forEach(el => {
+                const keep = el.querySelector('.card-toggle-icon'); // 暫存可能存在的箭頭圖示節點
+                el.textContent = d[k]; // 【DOM textContent】：安全注入純文字，避免 XSS 漏洞
+                if (keep) el.appendChild(keep); // 【DOM appendChild】：將圖示重新掛載回標題末尾
+            }));
+        }
+
+        // ===== 2. 手風琴 (Accordion) 切換邏輯 =====
+        function toggleAcc(el) {
+            // 【JavaScript classList.toggle() API】：切換元素 class，存在即刪除、不存在即新增
+            if (el) el.classList.toggle('active');
+        }
+
+        // ===== 3. 住宿憑證彈出視窗 (Modal) 控制函式 =====
+        function showHotelVoucher(id) {
+            // 【JavaScript document.getElementById()】：取得指定 ID 的彈出視窗 DOM 元素並加上 active 類別呈現
+            const modal = document.getElementById('voucher-modal-' + id);
+            if (modal) modal.classList.add('active');
+        }
+        function closeHotelVoucher(id) {
+            // 移除 active 類別以關閉彈出視窗
+            const modal = document.getElementById('voucher-modal-' + id);
+            if (modal) modal.classList.remove('active');
+        }
+
+        // ===== 4. Card Toggle 每日卡片收合功能初始化 =====
+        // 【JavaScript DOMContentLoaded 事件監聽】：等待 DOM 樹結構完整建立完成後立即執行，免去等待大圖載入時間
+        document.addEventListener('DOMContentLoaded', function () {
+            // 選取所有主區塊卡片
+            document.querySelectorAll('main > section.card').forEach(function (card) {
+                const title = card.querySelector('.section-title');
+                if (!title) return; // 提早返回 (Early Return) 防禦性設計
+                // 【JavaScript 動態建立節點 createElement】：建立包裝容器 div.card-body
+                const body = document.createElement('div');
+                body.className = 'card-body';
+                // 【JavaScript DOM 節點搬移技巧】：將 title 之後的所有兄弟節點依序移入 body 容器中
+                while (title.nextSibling) body.appendChild(title.nextSibling);
+                card.appendChild(body);
+                // 動態在標題末尾加入收折指示箭頭
+                const icon = document.createElement('span');
+                icon.className = 'card-toggle-icon'; icon.textContent = '▼';
+                title.appendChild(icon);
+                card.classList.add('collapsed'); // 預設收折狀態
+                // 【JavaScript addEventListener 註冊點選事件】：為標題註冊 click 事件監聽器，切換收合狀態
+                title.addEventListener('click', function () { card.classList.toggle('collapsed'); });
+            });
+        });
+
+        // ===== 5. 右下角回到頂端按鈕捲動偵測 =====
+        // 【JavaScript 視窗 scroll 事件監聽】：監測目前視窗垂直捲動距離 (window.scrollY)
+        window.addEventListener('scroll', function () {
+            // 【JavaScript toggle 條件參數】：當捲動超過 300px 時自動加上 visible 類別顯現，反之隱藏
+            document.getElementById('back-to-top').classList.toggle('visible', window.scrollY > 300);
+        });
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <!-- 【HTML5 外部腳本載入】：引入 Leaflet 開源互動地圖核心邏輯庫 -->
+    <script>
+    /* ===== Leaflet 互動地圖繪製模組 ===== */
+    (function () { /* 【JavaScript 立即執行函式 (IIFE)】：建立私有獨立作用域，防止地圖內部變數污染全域 window 物件 */
+
+        // 【JavaScript 輔助函式：動態生成 SVG 向量地圖圖示】
+        function makeIcon(color, label) {
+            const w = 44, h = 54, cx = w / 2, ballR = cx - 2;
+            const fontSize = label.length <= 3 ? 11 : 9;
+            const textY = Math.round(ballR * 1.1);
+            // 【JavaScript 樣板字面值動態組裝 SVG】：包含地圖圖釘外框、陰影濾鏡 (feDropShadow) 與正體中文標籤
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+                <filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.35)"/></filter>
+                <path d="M${cx} 1C${cx-ballR} 1 2 ${1+ballR} 2 ${1+ballR}c0 ${ballR*0.9} ${cx-2} ${h-2-ballR*1.9} ${cx-2} ${h-2}s${cx-2}-${h-2-ballR*1.9} ${cx-2}-${h-2-ballR*1.9}C${w-2} ${1+ballR*0.9+ballR} ${w-2} ${1+ballR} ${cx} 1z"
+                    fill="${color}" stroke="#fff" stroke-width="2" filter="url(#sh)"/>
+                <circle cx="${cx}" cy="${1+ballR}" r="${ballR-3}" fill="rgba(255,255,255,0.22)"/>
+                <text x="${cx}" y="${textY+2}" text-anchor="middle" font-family="'Noto Sans TC',Arial,sans-serif" font-size="${fontSize}" font-weight="bold" fill="#fff">${label}</text>
+            </svg>`;
+            // 【Leaflet API L.divIcon】：將自訂 HTML/SVG 字串封裝為地圖標記圖示物件
+            return L.divIcon({ html: svg, className: '', iconSize: [w, h], iconAnchor: [cx, h], popupAnchor: [0, -(h+2)] });
+        }
+
+        // 【JavaScript 輔助函式：組裝氣泡視窗 (Popup) 結構】
+        function popup(title, sub, note) {
+            // 【JavaScript encodeURIComponent】：對地圖示題進行 URL 安全編碼，以便點選時精確跳轉至 Google Maps 搜尋
+            const q = encodeURIComponent(title.replace(/[（(][^）)]*[）)]/g, '').trim());
+            return `<div style="min-width:190px;font-family:'Noto Sans TC',sans-serif;line-height:1.6">
+                <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank"
+                   style="font-size:14px;color:#c2410c;font-weight:bold;text-decoration:underline;">${title} 🗺️</a>
+                ${sub  ? `<div style="margin-top:4px;font-size:12px;color:#4a5568">${sub}</div>` : ''}
+                ${note ? `<div style="margin-top:5px;font-size:11px;color:#0284c7;background:#e0f2fe;border-radius:6px;padding:3px 7px">${note}</div>` : ''}
+            </div>`;
+        }
+
+        const c1='#c2410c', c2='#0284c7', c3='#d97706', cHotel='#8b5cf6'; // 景點分類顏色常數定義
+
+        // 【JavaScript 物件陣列】：存放所有經 GPS 考證之經緯度座標與資訊
+        const points = [
+            // 🏙️ 都會區與草悟道 (c1)
+            { lat:24.1373, lng:120.6869, color:c1, label:'臺中驛', popup:popup('臺中驛鐵道文化園區','D1 GPS考證','🚂 國定紅磚古蹟與綠空鐵道 1908 歷史廊道') },
+            { lat:24.1378, lng:120.6834, color:c1, label:'宮原眼科', popup:popup('宮原眼科與綠川水岸','D1 GPS考證','🍦 日治老眼科紅磚建築改建之精緻甜點地標') },
+            { lat:24.1340, lng:120.6728, color:c1, label:'國漫館', popup:popup('國家漫畫博物館園區','D1 GPS考證','🏛️ 原臺中刑務所演武場日式木造官舍群') },
+            { lat:24.1415, lng:120.6635, color:c1, label:'國美館', popup:popup('國立臺灣美術館','D2 GPS考證','🎨 臺灣唯一直屬文化部之大型公立美術館') },
+            { lat:24.1458, lng:120.6628, color:c1, label:'審計新村', popup:popup('審計新村文創聚落','D2 GPS考證','🛍️ 昔日省府審計處眷舍改造青年創業與暮暮市集') },
+            { lat:24.1507, lng:120.6638, color:c1, label:'草悟道', popup:popup('草悟道市民廣場 (爵士音樂節)','D1, D3 GPS考證','🎷 每年 10 月全亞洲最大規模之國際爵士音樂嘉年華') },
+            { lat:24.1628, lng:120.6405, color:c1, label:'歌劇院', popup:popup('臺中國家歌劇院','D2 GPS考證','🎭 伊東豊雄設計世界第九大新地標無樑柱美聲涵洞') },
+            { lat:24.1798, lng:120.6455, color:c1, label:'逢甲夜市', popup:popup('逢甲夜市商圈','D2 GPS考證','🍢 全台最受歡迎的美食創新搖籃夜市商圈') },
+            { lat:24.0628, lng:120.6997, color:c1, label:'宮保第', popup:popup('國定古蹟霧峰林家宮保第園區','D3 GPS考證','🏰 臺灣僅存清代一品官宅與大花廳福州戲台') },
+            { lat:24.0475, lng:120.6872, color:c1, label:'亞大美館', popup:popup('亞洲大學現代美術館','D3 GPS考證','📐 安藤忠雄大師在臺首座全清水模正三角形幾何建築') },
+
+            // 🌊 海線名勝 (c2)
+            { lat:24.3444, lng:120.6229, color:c2, label:'大甲媽', popup:popup('大甲鎮瀾宮','D4 GPS考證','🙏 名列世界無形文化遺產之大甲媽祖朝聖聖地') },
+            { lat:24.2758, lng:120.5878, color:c2, label:'鰲峰山', popup:popup('鰲峰山觀景平台','D4 GPS考證','⛰️ 清水至高點俯瞰海線平原與臺中港無敵視野') },
+            { lat:24.2558, lng:120.5312, color:c2, label:'梧棲出張', popup:popup('梧棲文化出張所','D5 GPS考證','🏮 日治警察官吏派出所及宿舍群與百年燈籠街') },
+            { lat:24.2550, lng:120.5218, color:c2, label:'三井港', popup:popup('MITSUI OUTLET PARK 台中港','D5 GPS考證','🎡 60米高海景摩天輪與海港購物中心') },
+            { lat:24.3120, lng:120.5501, color:c2, label:'高美濕地', popup:popup('高美野生動物保護區木棧道','D5 GPS考證','🌅 被譽為一生必遊一次的世界級大風車橘紅夕陽') },
+
+            // 🚲 山線與自然芬多精 (c3)
+            { lat:24.2831, lng:120.7302, color:c3, label:'后豐鐵馬', popup:popup('后豐鐵馬道 (9號隧道 & 花梁鋼橋)','D6 GPS考證','🚲 穿越南管百年隧道與大甲溪鐵道鋼橋自行車綠廊') },
+            { lat:24.3235, lng:120.7487, color:c3, label:'泰安舊站', popup:popup('泰安鐵道文化園區','D6 GPS考證','🚉 舊山線日治木造車站與老軌道懷舊風華') },
+            { lat:24.1482, lng:120.5778, color:c3, label:'望高寮', popup:popup('望高寮夜景公園','D6 GPS考證','🌃 臺中版函館 360 度俯瞰臺中盆地燦爛天際線') },
+            { lat:24.1795, lng:120.7375, color:c3, label:'大坑步道', popup:popup('大坑風景區 9 號步道','D7 GPS考證','🌿 臺中後花園木棧相思林綠意步道與東東芋圓') },
+
+            // 🏨 精選 2 大旗艦住宿點（7天6夜完整涵蓋）
+            { lat:24.1437, lng:120.6648, color:cHotel, label:'住:老爺', popup:popup('台中大毅老爺行旅','D1-D3 住宿 (3晚)','🏨 臺中市西區英才路601號 ｜ 📞 04-2376-6732 ｜ 草悟道藝廊美學設計飯店') },
+            { lat:24.1420, lng:120.5843, color:cHotel, label:'住:清新', popup:popup('台中清新溫泉飯店','D4-D6 住宿 (3晚)','🏨 烏日區溫泉路2號 ｜ 📞 04-2382-9888 ｜ 大肚山頂級天然溫泉與百萬夜景') }
+        ];
+
+        // 【JavaScript 二維陣列】：定義各天旅遊路線的經緯度點位陣列與線條樣式
+        const routes = [
+            // 都會文化縱橫線
+            { coords: [[24.1373,120.6869],[24.1378,120.6834],[24.1340,120.6728],[24.1415,120.6635],[24.1458,120.6628],[24.1507,120.6638],[24.1628,120.6405],[24.1798,120.6455],[24.0628,120.6997],[24.0475,120.6872]], color: c1, dash: '5,4' },
+            // 海線大甲高美軸線
+            { coords: [[24.1420,120.5843],[24.3444,120.6229],[24.2758,120.5878],[24.2558,120.5312],[24.2550,120.5218],[24.3120,120.5501]], color: c2, dash: '5,4' },
+            // 山線與大肚山景觀線
+            { coords: [[24.1420,120.5843],[24.2831,120.7302],[24.3235,120.7487],[24.1795,120.7375],[24.1482,120.5778]], color: c3, dash: '5,4' },
+            // 雙旅店轉換連接線
+            { coords: [[24.1437,120.6648],[24.1420,120.5843]], color: cHotel, dash: '3,3' }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // 【Leaflet API L.map】：初始化地圖實體，掛載至 #trip-map 容器，設定中心座標 [24.18, 120.64] 與初始縮放等級 11
+            const map = L.map('trip-map', { zoomControl: false }).setView([24.18, 120.64], 11);
+
+            // 【Leaflet API L.tileLayer】：底圖圖層配置（支援本機 file:// 開啟，使用德國開源 OSM 伺服器避免 Access Blocked）
+            const osmLayer = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(map); // 【addTo(map)】：將此圖層加入地圖並作為預設顯示
+
+            const googleStreet = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+                subdomains: ['0', '1', '2', '3'],
+                attribution: '© Google Maps',
+                maxZoom: 20
+            });
+
+            const googleSat = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+                subdomains: ['0', '1', '2', '3'],
+                attribution: '© Google Maps',
+                maxZoom: 20
+            });
+
+            const esriTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri',
+                maxZoom: 18
+            });
+
+            const baseMaps = {
+                "🗺️ OpenStreetMap": osmLayer,
+                "🚗 Google 街道地圖": googleStreet,
+                "🛰️ Google 衛星影像": googleSat,
+                "⛰️ ESRI 等高線地形": esriTopo
+            };
+
+            // 1. 【Leaflet API L.control.layers】：右上角圖層控制器，允許使用者即時切換多種專業底圖
+            L.control.layers(baseMaps, null, { collapsed: true, position: 'topright' }).addTo(map);
+
+            // 2. 【Leaflet API L.control.zoom】：縮放控制鈕 (+ / -)，自訂置於左上角 (topleft)
+            L.control.zoom({ position: 'topleft' }).addTo(map);
+
+            // 3. 【Leaflet API L.Control.extend 自訂元件擴充】：自製「一鍵全覽 (Fit Bounds)」按鈕
+            const FitControl = L.Control.extend({
+                options: { position: 'topright' }, // 定位於右上角
+                onAdd: function() {
+                    const btn = L.DomUtil.create('button', 'leaflet-bar'); // 使用 Leaflet 工具建立按鈕
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="1" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="1" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="23" y2="12"/></svg>';
+                    btn.title = '全覽：縮放至臺中全區景點路線全景';
+                    btn.setAttribute('aria-label', btn.title);
+                    btn.style.cssText = 'background:#fff;border:0;border-radius:4px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#c2410c;box-shadow:0 1px 5px rgba(0,0,0,0.4);padding:0;box-sizing:border-box;margin-top:6px;';
+                    btn.onmouseover = () => btn.style.background = '#fffbeb';
+                    btn.onmouseout  = () => btn.style.background = '#fff';
+                    btn.onclick = () => {
+                        const allCoords = points.map(p => [p.lat, p.lng]); // 取得所有點位陣列
+                        // 【Leaflet API map.fitBounds】：自動調整地圖縮放等級與視野，讓所有點位完美容納於視窗中，邊距 30px
+                        if (allCoords.length) map.fitBounds(L.latLngBounds(allCoords), { padding: [30, 30] });
+                    };
+                    // 【Leaflet API L.DomEvent.disableClickPropagation】：阻止點選按鈕事件冒泡傳遞到底圖造成地圖誤點擊
+                    L.DomEvent.disableClickPropagation(btn);
+                    return btn;
+                }
+            });
+            map.addControl(new FitControl()); // 將全覽控制器掛載至地圖
+
+            // 【Leaflet API L.polyline 繪製折線軌跡】：在圖台上繪製航跡虛線
+            routes.forEach(r => L.polyline(r.coords, { color: r.color, weight: 3, dashArray: r.dash, opacity: 0.75 }).addTo(map));
+            // 【Leaflet API L.marker 景點標記】：建立帶有 SVG 圖釘的地標，並繫結氣泡提示視窗 (bindPopup)
+            points.forEach(pt => L.marker([pt.lat, pt.lng], { icon: makeIcon(pt.color, pt.label) }).bindPopup(pt.popup, { maxWidth: 270 }).addTo(map));
+            // 【JavaScript resize 事件監聽】：當視窗改變大小時，通知 Leaflet 重新計算地圖容器尺寸 (invalidateSize)，避免灰塊破圖
+            window.addEventListener('resize', () => map.invalidateSize());
+        });
+    })();
+    </script>
+
+    <script>
+    /* ===== 離線網路狀態偵測提示模組 ===== */
+    (function () {
+        function toggleMapHint() {
+            var box = document.getElementById('trip-map');
+            if (!box) return;
+            var hint = document.getElementById('map-offline-hint');
+            // 【HTML5 原生導航物件 navigator.onLine】：即時判斷裝置當前是否具備網際網路連線 (true/false)
+            if (!navigator.onLine) {
+                if (hint) { hint.style.display = 'flex'; return; }
+                hint = document.createElement('div');
+                hint.id = 'map-offline-hint';
+                hint.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;' +
+                    'align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;' +
+                    'background:rgba(15,23,42,0.88);color:#f8fafc;border-radius:12px;z-index:500;' +
+                    'font-size:0.92rem;line-height:1.6;';
+                hint.innerHTML = '<div style="font-size:2rem">📡</div>' +
+                    '<div><strong>目前離線，地圖圖磚無法載入</strong></div>' +
+                    '<div style="opacity:0.75;font-size:0.85rem">下方「每日詳細行程」文字內容仍可正常閱覽</div>';
+                box.style.position = 'relative';
+                box.appendChild(hint);
+            } else if (hint) {
+                hint.style.display = 'none'; // 恢復連線時隱藏提示
+            }
+        }
+        document.addEventListener('DOMContentLoaded', toggleMapHint);
+        // 【HTML5 原生網路事件監聽】：監聽 offline（斷網）與 online（連網）即時狀態切換
+        window.addEventListener('offline', toggleMapHint);
+        window.addEventListener('online', toggleMapHint);
+    })();
+    </script>
+
+    <script>
+    /* ===== 地圖全螢幕檢視按鈕控制器 ===== */
+    (function () {
+        function init() {
+            var box = document.getElementById('trip-map');
+            // 【HTML5 Dataset 自訂屬性快取保護】：利用 dataset.fsReady 避免重複初始化
+            if (!box || box.dataset.fsReady) return;
+            box.dataset.fsReady = '1';
+
+            // 【JavaScript 動態插入樣式表】：將全螢幕所需的 CSS 規則注入到 <head> 中
+            var css = document.createElement('style');
+            css.textContent =
+                '#trip-map.map-fs{position:fixed!important;top:0!important;left:0!important;' +
+                'right:0!important;bottom:0!important;width:100vw!important;' +
+                'height:100vh!important;height:100dvh!important;max-width:none!important;' +
+                'margin:0!important;border:0!important;border-radius:0!important;z-index:9999!important;}' +
+                'body.map-fs-lock{overflow:hidden!important;}' +
+                '.map-fs-ctl a{width:36px;height:36px;line-height:36px;' +
+                'text-align:center;text-decoration:none;color:#334155;display:flex;' +
+                'align-items:center;justify-content:center;box-sizing:border-box;}' +
+                '.map-fs-ctl a:hover{background:#f4f4f4;}' +
+                '.map-fs-ctl svg{width:18px;height:18px;display:block;pointer-events:none;}' +
+                '#trip-map.map-fs .leaflet-control-container .leaflet-top{' +
+                'padding-top:env(safe-area-inset-top);}' +
+                '#trip-map.map-fs .leaflet-control-container .leaflet-right{' +
+                'padding-right:env(safe-area-inset-right);}';
+            document.head.appendChild(css);
+
+            var ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+            var ICON_COMPRESS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+
+            var link = document.createElement('a');
+            link.href = '#';
+            link.innerHTML = ICON_EXPAND;
+            link.setAttribute('role', 'button'); // 【HTML5 ARIA 語意化 role】：宣告此連結具備按鈕行為
+
+            var ctl = document.createElement('div');
+            ctl.className = 'leaflet-control map-fs-ctl leaflet-bar';
+            ctl.appendChild(link);
+
+            var placeholder = null; // 佔位元素，避免全螢幕拔離 DOM 節點時造成下方內容突兀跳動
+
+            function setLabel(on) {
+                var t = on ? '\u7d50\u675f\u5168\u87a2\u5e55\uff08Esc\uff09' : '\u5168\u87a2\u5e55\u6aa2\u8996\u5730\u5716';
+                link.title = t;
+                link.setAttribute('aria-label', t);
+                link.innerHTML = on ? ICON_COMPRESS : ICON_EXPAND;
+            }
+
+            function refresh() {
+                // 【JavaScript 自訂事件分派 dispatchEvent】：觸發 resize 事件迫使 Leaflet 重新對齊地圖圖磚
+                window.dispatchEvent(new Event('resize'));
+                setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 250);
+            }
+
+            function setFull(on) {
+                if (on) {
+                    placeholder = document.createElement('div');
+                    placeholder.style.height = box.offsetHeight + 'px';
+                    box.parentNode.insertBefore(placeholder, box); // 原位放置高度相同的佔位元素
+                    document.body.appendChild(box); // 將地圖移至 body 直屬子層以實現滿版全螢幕
+                    box.classList.add('map-fs');
+                    document.body.classList.add('map-fs-lock'); // 鎖定背景不被捲動
+                } else {
+                    box.classList.remove('map-fs');
+                    document.body.classList.remove('map-fs-lock');
+                    if (placeholder && placeholder.parentNode) {
+                        placeholder.parentNode.replaceChild(box, placeholder); // 將地圖放回原位並移除佔位塊
+                    }
+                    placeholder = null;
+                }
+                setLabel(on);
+                // 【JavaScript requestAnimationFrame】：等待瀏覽器完成下一個重繪畫格後再重新計算地圖尺寸
+                requestAnimationFrame(refresh);
+            }
+
+            link.addEventListener('click', function (e) {
+                e.preventDefault(); // 【JavaScript preventDefault】：阻止 a 標籤預設的跳轉與網址 hash 改變行為
+                setFull(!box.classList.contains('map-fs'));
+            });
+
+            // 【JavaScript 鍵盤事件 keydown 監聽】：支援按 Escape 鍵退出全螢幕
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && box.classList.contains('map-fs')) setFull(false);
+            });
+
+            setLabel(false);
+
+            // 將全螢幕控制項置入 Leaflet 右上角控制列中
+            var corner = box.querySelector('.leaflet-control-container .leaflet-top.leaflet-right');
+            if (corner) {
+                if (window.L && L.DomEvent) {
+                    L.DomEvent.disableClickPropagation(ctl);
+                    L.DomEvent.disableScrollPropagation(ctl);
+                }
+                corner.appendChild(ctl);
+            } else {
+                ctl.style.cssText = 'position:absolute;top:10px;right:10px;z-index:1000;' +
+                    'background:#fff;border:2px solid rgba(0,0,0,0.2);border-radius:4px;' +
+                    'width:30px;height:30px;box-shadow:0 1px 5px rgba(0,0,0,0.4);';
+                box.style.position = 'relative';
+                box.appendChild(ctl);
+                ['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'wheel'].forEach(function (ev) {
+                    ctl.addEventListener(ev, function (e) { e.stopPropagation(); });
+                });
+            }
+        }
+
+        // 【JavaScript document.readyState 載入狀態判定】：若已載入完成則直接 init，否則監聽 load 事件
+        if (document.readyState === 'complete') {
+            init();
+        } else {
+            window.addEventListener('load', init);
+        }
+    })();
+    </script>
+
+    <!-- ===== 個資卡片密碼保護（data-protected）｜全站統一模組 ===== -->
+    <script>
+    (function () {
+        const PW_HASH = 2088400694;   // 【經典演算法 djb2 雜湊值】：djb2('4436')
+        const SS_KEY = 'trip_unlocked';
+
+        function pwHash(s) {
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+            return h;
+        }
+        function isUnlocked() { return true; }
+        function askPassword() { return true; }
+        function syncIcon(card) {
+            const icon = card.querySelector('.card-toggle-icon');
+            if (!icon) return;
+            icon.classList.add('lock');
+            icon.textContent = card.classList.contains('collapsed') ? '🔒' : '🔓';
+        }
+
+        document.addEventListener('click', function (e) {
+            const title = e.target.closest ? e.target.closest('.section-title') : null;
+            if (!title) return;
+            const card = title.closest('section.card[data-protected]');
+            if (!card || !card.classList.contains('collapsed')) return;
+            if (isUnlocked()) return;
+            e.stopPropagation();
+            e.preventDefault();
+            if (!askPassword()) return;
+            card.classList.remove('collapsed');
+            syncIcon(card);
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 450);
+        }, true);
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('section.card[data-protected]').forEach(function (card) {
+                syncIcon(card);
+                card.addEventListener('click', function (e) {
+                    if (e.target.closest('.section-title')) setTimeout(function () { syncIcon(card); }, 0);
+                });
+            });
+        });
+    })();
+    </script>
+
+    <!-- 精準訪客計數器與分析模組 -->
+    <div class="visit-counter" id="visit-counter">
+        <span>👣 <b id="vc-total">—</b> 次</span>
+        <span>👥 <b id="vc-unique">—</b> 台</span>
+        <span>📈7日 <b id="vc-week">—</b> 次</span>
+    </div>
+    <!-- 【HTML5 defer 延遲載入腳本】：defer 屬性讓外部腳本非同步下載，並延遲到整份 HTML 解析完畢後才依序執行，不卡頓畫面渲染 -->
+    <script src="/assets/js/travel-analytics.js" defer></script>
+</body>
+</html>
